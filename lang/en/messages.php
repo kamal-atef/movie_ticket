@@ -126,5 +126,6 @@
     ,
     'shift_report' => 'Cash shifts',
     'checkins' => 'Usher check-ins',
+    'no_staff' => 'No employees are assigned to this branch yet.',
     'employee' => 'Employee'
 ,'bookings'=>'Bookings','customer'=>'Customer','booked_seats'=>'Booked seats','shifts'=>'Shifts','schedule'=>'Schedule','audit_logs'=>'Audit logs','trash'=>'Trash / Recycle bin','trash_help'=>'Deleted records stay here until restored or permanently removed.','item'=>'Record','deleted_at'=>'Deleted at','actions'=>'Actions','restore'=>'Restore','delete_permanently'=>'Delete permanently','confirm_permanent_delete'=>'Permanently delete this record? This cannot be undone.','trash_empty'=>'No deleted records in this category.','cannot_delete_self'=>'You cannot move your own administrator account to trash.','keep_one_admin'=>'At least one active administrator must remain.','moved_to_trash'=>'Moved to trash.','restored'=>'Record restored.','permanently_deleted'=>'Record permanently deleted.','permanent_delete_blocked'=>'This record is still referenced by data. Remove dependent records first.','move_to_trash'=>'Move to trash'];

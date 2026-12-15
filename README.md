@@ -9,7 +9,11 @@ A Laravel 13 cinema booking app with Blade pages, named routes, role-based admin
 3. Run `composer install`, `php artisan key:generate`, then `php artisan migrate:fresh --seed`.
 4. Open `http://localhost/MovieTicket2/` when Apache serves this folder, or point Apache's document root at `public/`.
 
-`migrate:fresh` drops all tables in the configured database. It is for a new local install; the seeder adds the 10 original movies and creates the first admin only when the three `CINEMA_ADMIN_*` values are configured.
+`migrate:fresh` drops all tables in the configured database. It is for a new local install; the seeders restore the 10 original movies and create the first admin only when the three `CINEMA_ADMIN_*` values are configured.
+
+## Demo branch and schedule data
+
+Set `CINEMA_DEMO_DATA=true` and a private `DEMO_CINEMA_PASSWORD` of at least 12 characters, then run `php artisan db:seed --class=DemoCinemaSeeder`. This creates one clearly labeled demo branch, four auditoriums with seats, a manager, day/evening cashiers and ushers, weekly employee schedules, daily branch hours, and every active movie scheduled once per day for the next seven days. Demo staff use the configured `DEMO_CINEMA_PASSWORD`; do not commit it. The seeder can be run again without duplicating those records.
 
 ## Payment setup
 
