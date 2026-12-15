@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class User extends Authenticatable
+{
+    use SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user): void {
+            $force = $user->isForceDeleting();
+            $user->weeklySchedules()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $user->shifts()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+        });
+        static::restoring(function (User $user): void {
+            StaffWeeklySchedule::withTrashed()->where('user_id', $user->id)->restore();
+            StaffShift::withTrashed()->where('user_id', $user->id)->restore();
+        });
+    }
+
+    use Notifiable;
+
+    protected $table = 'users';
+    public $timestamps = false;
+    protected $fillable = ['full_name', 'email', 'password_hash', 'role', 'branch_id', 'phone', 'monthly_salary', 'active'];
+    protected $hidden = ['password_hash'];
+
+    protected function casts(): array
+    {
+        return ['monthly_salary' => 'decimal:2', 'active' => 'boolean', 'created_at' => 'datetime'];
+    }
+
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
+    public function getAuthPassword(): string
+    {
+        return (string) $this->password_hash;
+    }
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'customer_id');
+    }
+    public function weeklySchedules(): HasMany
+    {
+        return $this->hasMany(StaffWeeklySchedule::class);
+    }
+    public function weeklySchedule(): HasMany
+    {
+        return $this->weeklySchedules();
+    }
+    public function shifts(): HasMany
+    {
+        return $this->hasMany(StaffShift::class);
+    }
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['cashier', 'usher', 'manager'], true);
+    }
+}

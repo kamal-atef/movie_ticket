@@ -1,0 +1,32 @@
+<?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+class Movie extends Model
+{
+    use SoftDeletes;
+
+    protected static function booted(): void
+    {
+        static::deleting(function (Movie $movie): void {
+            $force = $movie->isForceDeleting();
+            $movie->showtimes()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+        });
+        static::restoring(function (Movie $movie): void {
+            Showtime::withTrashed()->where('movie_id', $movie->id)->get()->each->restore();
+        });
+    }
+
+    protected $table = 'movies';
+    public $timestamps = false;
+    protected $guarded = [];
+    protected function casts(): array
+    {
+        return ['active' => 'boolean', 'release_date' => 'date'];
+    }
+    public function showtimes(): HasMany
+    {
+        return $this->hasMany(Showtime::class);
+    }
+}
