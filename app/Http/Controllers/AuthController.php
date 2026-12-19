@@ -30,7 +30,15 @@ class AuthController extends Controller
         }
         Auth::login($user);
         $request->session()->regenerate();
-        return redirect()->intended(route($user->role === 'admin' ? 'admin.dashboard' : ($user->isStaff() ? 'staff.schedules' : 'movies.index')));
+        $destination = match ($user->role) {
+            'admin' => route('admin.dashboard'),
+            'manager' => route('manager.support'),
+            'customer_service' => route('support.desk'),
+            'cashier' => route('cashier.index'),
+            'usher' => route('usher.index'),
+            default => route('movies.index'),
+        };
+        return redirect()->intended($destination);
     }
 
     public function register(Request $request): RedirectResponse

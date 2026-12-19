@@ -13,7 +13,7 @@ A Laravel 13 cinema booking app with Blade pages, named routes, role-based admin
 
 ## Demo branch and schedule data
 
-Set `CINEMA_DEMO_DATA=true` and a private `DEMO_CINEMA_PASSWORD` of at least 12 characters, then run `php artisan db:seed --class=DemoCinemaSeeder`. This creates one clearly labeled demo branch, four auditoriums with seats, a manager, day/evening cashiers and ushers, weekly employee schedules, daily branch hours, and every active movie scheduled once per day for the next seven days. Demo staff use the configured `DEMO_CINEMA_PASSWORD`; do not commit it. The seeder can be run again without duplicating those records.
+Set `CINEMA_DEMO_DATA=true` and a private `DEMO_CINEMA_PASSWORD` of at least 12 characters, then run `php artisan db:seed --class=DemoCinemaSeeder`. This creates one clearly labeled demo branch, four auditoriums with seats, a manager, day/evening cashiers and ushers, a central customer service agent, weekly employee schedules, daily branch hours, and every active movie scheduled once per day for the next seven days. Demo staff use the configured `DEMO_CINEMA_PASSWORD`; do not commit it. The seeder can be run again without duplicating those records.
 
 ## Payment setup
 
@@ -21,6 +21,7 @@ Cash payment works without external credentials. For Paymob card checkout, confi
 
 ## Main areas
 
-- Customer: registration/login, movie listings, seat reservations, cash or card checkout, booking history, invoice print/PDF.
+- Customer: registration/login, movie listings, seat reservations, cash or card checkout, booking history, invoice print/PDF, ratings and comments for films and branches, and support requests.
+- Support roles: branch managers and admins see their support inbox; customer service agents can reply to all branches. Public visitors can read reviews.
 - Admin: branches and hours, auditoriums and seats, movies, showtimes, staff, shifts and fixed monthly salaries, reports, and recoverable trash.
 - Branch staff: cashier sales and collection, employee schedule access, and usher check-in.

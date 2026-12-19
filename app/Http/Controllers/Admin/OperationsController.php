@@ -72,11 +72,11 @@ class OperationsController extends Controller
     }
     public function staff()
     {
-        return view('admin.staff', ['staff' => User::whereIn('role', ['manager', 'cashier', 'usher'])->with('branch')->orderBy('full_name')->paginate(20), 'branches' => Branch::where('active', 1)->get()]);
+        return view('admin.staff', ['staff' => User::whereIn('role', ['manager', 'cashier', 'usher', 'customer_service'])->with('branch')->orderBy('full_name')->paginate(20), 'branches' => Branch::where('active', 1)->get()]);
     }
     public function saveStaff(Request $r)
     {
-        $d = $r->validate(['id' => 'nullable|exists:users,id', 'full_name' => 'required|string|max:120', 'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($r->id)], 'phone' => 'nullable|string|max:30', 'role' => 'required|in:manager,cashier,usher', 'branch_id' => 'required|exists:branches,id', 'monthly_salary' => 'required|numeric|min:0', 'password' => 'nullable|string|min:8']);
+        $d = $r->validate(['id' => 'nullable|exists:users,id', 'full_name' => 'required|string|max:120', 'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($r->id)], 'phone' => 'nullable|string|max:30', 'role' => 'required|in:manager,cashier,usher,customer_service', 'branch_id' => 'required_unless:role,customer_service|nullable|exists:branches,id', 'monthly_salary' => 'required|numeric|min:0', 'password' => 'nullable|string|min:8']);
         $staff = isset($d['id']) ? User::findOrFail($d['id']) : new User();
         unset($d['id'], $d['password']);
         $staff->fill($d);
@@ -99,14 +99,14 @@ class OperationsController extends Controller
         $branchId = $actor->role === 'manager' ? $actor->branch_id : $r->integer('branch_id');
         if ($actor->role === 'manager')
             abort_unless($branchId, 403);
-        $staff = User::whereIn('role', ['manager', 'cashier', 'usher'])->where('active', 1)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->with('weeklySchedules')->orderBy('full_name')->get();
+        $staff = User::whereIn('role', ['manager', 'cashier', 'usher', 'customer_service'])->where('active', 1)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->with('weeklySchedules')->orderBy('full_name')->get();
         return view('staff.schedule', ['staff' => $staff, 'branches' => $actor->role === 'admin' ? Branch::where('active', 1)->get() : collect(), 'selectedBranch' => $branchId]);
     }
     public function saveSchedule(Request $r)
     {
         $actor = $r->user();
         $d = $r->validate(['user_id' => 'required|exists:users,id', 'salary' => 'required|numeric|min:0', 'days' => 'array', 'days.*.enabled' => 'nullable|boolean', 'days.*.starts_at' => 'nullable|date_format:H:i', 'days.*.ends_at' => 'nullable|date_format:H:i']);
-        $employee = User::whereIn('role', ['manager', 'cashier', 'usher'])->findOrFail($d['user_id']);
+        $employee = User::whereIn('role', ['manager', 'cashier', 'usher', 'customer_service'])->findOrFail($d['user_id']);
         abort_if($actor->role === 'manager' && $employee->branch_id !== $actor->branch_id, 403);
         DB::transaction(function () use ($employee, $d, $actor) {
             $employee->update(['monthly_salary' => $d['salary']]);

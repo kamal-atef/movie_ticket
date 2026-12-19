@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -18,10 +19,16 @@ class User extends Authenticatable
             $force = $user->isForceDeleting();
             $user->weeklySchedules()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->shifts()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $user->reviews()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $user->supportTickets()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $user->supportReplies()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
         });
         static::restoring(function (User $user): void {
             StaffWeeklySchedule::withTrashed()->where('user_id', $user->id)->restore();
             StaffShift::withTrashed()->where('user_id', $user->id)->restore();
+            Review::withTrashed()->where('user_id', $user->id)->restore();
+            SupportTicket::withTrashed()->where('customer_id', $user->id)->restore();
+            SupportReply::withTrashed()->where('user_id', $user->id)->restore();
         });
     }
 
@@ -65,8 +72,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(StaffShift::class);
     }
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class, 'customer_id');
+    }
+    public function supportReplies(): HasMany
+    {
+        return $this->hasMany(SupportReply::class);
+    }
     public function isStaff(): bool
     {
-        return in_array($this->role, ['cashier', 'usher', 'manager'], true);
+        return in_array($this->role, ['cashier', 'usher', 'manager', 'customer_service'], true);
     }
 }

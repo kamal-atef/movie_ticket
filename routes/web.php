@@ -2,12 +2,21 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-use App\Http\Controllers\{HomeController, MovieController, AuthController, BookingController, AccountController, PaymobController, StaffController};
+use App\Http\Controllers\{HomeController, MovieController, AuthController, BookingController, AccountController, PaymobController, StaffController, BranchDirectoryController, ReviewController, SupportController};
 use App\Http\Controllers\Admin\{DashboardController, BranchController, AuditoriumController, OperationsController, TrashController};
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
 Route::get('/movies/{movie}', [MovieController::class, 'show'])->name('movies.show');
+Route::get('/branches', [BranchDirectoryController::class, 'index'])->name('branches.index');
+Route::get('/branches/{branch}', [BranchDirectoryController::class, 'show'])->name('branches.show');
+Route::get('/support', [SupportController::class, 'form'])->name('support.form');
+Route::get('/support/tickets', [SupportController::class, 'index'])->middleware('auth')->name('support.tickets');
+Route::get('/support/tickets/{ticket}', [SupportController::class, 'show'])->middleware('auth')->name('support.ticket');
+Route::post('/support', [SupportController::class, 'store'])->middleware('auth')->name('support.store');
+Route::post('/support/tickets/{ticket}/reply', [SupportController::class, 'reply'])->middleware('auth')->name('support.reply');
+Route::post('/reviews/movies/{movie}', [ReviewController::class, 'storeMovie'])->middleware(['auth', 'role:customer'])->name('reviews.movie');
+Route::post('/reviews/branches/{branch}', [ReviewController::class, 'storeBranch'])->middleware(['auth', 'role:customer'])->name('reviews.branch');
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
 Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
@@ -54,6 +63,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/schedules', [OperationsController::class, 'schedule'])->name('schedules.index');
     Route::post('/schedules', [OperationsController::class, 'saveSchedule'])->name('schedules.store');
     Route::get('/bookings', [OperationsController::class, 'bookings'])->name('bookings.index');
+    Route::get('/support', [SupportController::class, 'index'])->name('support');
     Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');
     Route::delete('/trash/{type}/{id}', [TrashController::class, 'softDelete'])->name('trash.delete');
     Route::post('/trash/{type}/{id}/restore', [TrashController::class, 'restore'])->name('trash.restore');
@@ -61,9 +71,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/reports', [OperationsController::class, 'reports'])->name('reports');
 });
 Route::middleware(['auth', 'role:manager'])->prefix('manager')->name('manager.')->group(function () {
+    Route::get('/support', [SupportController::class, 'index'])->name('support');
     Route::get('/schedules', [OperationsController::class, 'schedule'])->name('schedules');
     Route::post('/schedules', [OperationsController::class, 'saveSchedule'])->name('schedules.save');
 });
+Route::middleware(['auth', 'role:customer_service'])->get('/support/desk', [SupportController::class, 'index'])->name('support.desk');
 Route::middleware(['auth', 'role:cashier'])->prefix('cashier')->name('cashier.')->group(function () {
     Route::get('/', [StaffController::class, 'cashier'])->name('index');
     Route::post('/shift', [StaffController::class, 'shift'])->name('shift');

@@ -2,7 +2,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{AuditLog, Auditorium, Booking, BookingSeat, Branch, BranchHour, Movie, Payment, Seat, Showtime, StaffShift, StaffWeeklySchedule, User};
+use App\Models\{AuditLog, Auditorium, Booking, BookingSeat, Branch, BranchHour, Movie, Payment, Seat, Showtime, StaffShift, StaffWeeklySchedule, User, Review, SupportTicket, SupportReply};
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +26,9 @@ class TrashController extends Controller
             'staff_shifts' => ['model' => StaffShift::class, 'title' => __('messages.shifts')],
             'staff_weekly_schedules' => ['model' => StaffWeeklySchedule::class, 'title' => __('messages.schedules')],
             'audit_logs' => ['model' => AuditLog::class, 'title' => __('messages.audit_logs')],
+            'reviews' => ['model' => Review::class, 'title' => __('messages.reviews')],
+            'support_tickets' => ['model' => SupportTicket::class, 'title' => __('messages.support_tickets')],
+            'support_replies' => ['model' => SupportReply::class, 'title' => __('messages.support_replies')],
         ];
     }
 
@@ -106,6 +109,9 @@ class TrashController extends Controller
             'staff_shifts' => __('messages.shift') . ' #' . $item->id,
             'staff_weekly_schedules' => __('messages.schedule') . ' #' . $item->id,
             'audit_logs' => $item->action . ' · ' . $item->entity_type . ' #' . $item->entity_id,
+            'reviews' => $item->rating . ' ★ · ' . $item->comment,
+            'support_tickets' => $item->subject . ' · #' . $item->id,
+            'support_replies' => __('messages.support_ticket') . ' #' . $item->ticket_id . ' · ' . $item->body,
             default => '#'.$item->getKey(),
         };
         return trim((string) $value);

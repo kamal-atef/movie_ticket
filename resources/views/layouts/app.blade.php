@@ -58,6 +58,7 @@
             margin: auto;
             padding: 12px 22px;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 18px
         }
@@ -177,20 +178,43 @@
 
 <body>
     <header class="nav">
-        <div class="navin"><a class="brand" href="{{ route('home') }}">CineStar</a><a
-                href="{{ route('movies.index') }}">{{ __('messages.movies') }}</a>
-            <div class="spacer"></div>@auth<span>{{ __('messages.hello') }}، {{ auth()->user()->full_name }}</span><a
-                href="{{ route('bookings.index') }}">{{ __('messages.my_bookings') }}</a>@if(auth()->user()->role === 'admin')<a
-                href="{{ route('admin.dashboard') }}">{{ __('messages.dashboard') }}</a>@elseif(auth()->user()->role === 'cashier')<a
-                href="{{ route('cashier.index') }}">{{ __('messages.cashier') }}</a>@elseif(auth()->user()->role === 'usher')<a
-                href="{{ route('usher.index') }}">{{ __('messages.usher') }}</a>@elseif(auth()->user()->role === 'manager')<a
-                href="{{ route('manager.schedules') }}">{{ __('messages.schedules') }}</a>@endif<form method="post"
-                action="{{ route('logout') }}">@csrf<button class="secondary">{{ __('messages.logout') }}</button>
-            </form>@else<a href="{{ route('login') }}">{{ __('messages.login') }}</a><a class="btn"
-            href="{{ route('register') }}">{{ __('messages.register') }}</a>@endauth<form method="post"
-                action="{{ route('locale', app()->getLocale() === 'ar' ? 'en' : 'ar') }}">@csrf<button
-                    class="secondary">{{ app()->getLocale() === 'ar' ? 'EN' : 'عربي' }}</button></form><button
-                class="secondary" id="theme">◐</button>
+        <div class="navin">
+            <a class="brand" href="{{ route('home') }}">CineStar</a>
+            <a href="{{ route('movies.index') }}">{{ __('messages.movies') }}</a>
+            <a href="{{ route('branches.index') }}">{{ __('messages.branch_directory') }}</a>
+            <a href="{{ route('support.form') }}">{{ __('messages.support') }}</a>
+            <div class="spacer"></div>
+            @auth
+                <span>{{ __('messages.hello') }}، {{ auth()->user()->full_name }}</span>
+                @if(auth()->user()->role === 'customer')
+                    <a href="{{ route('bookings.index') }}">{{ __('messages.my_bookings') }}</a>
+                    <a href="{{ route('support.tickets') }}">{{ __('messages.my_support_tickets') }}</a>
+                @elseif(auth()->user()->role === 'admin')
+                    <a href="{{ route('admin.dashboard') }}">{{ __('messages.dashboard') }}</a>
+                    <a href="{{ route('admin.support') }}">{{ __('messages.support_inbox') }}</a>
+                @elseif(auth()->user()->role === 'manager')
+                    <a href="{{ route('manager.schedules') }}">{{ __('messages.schedules') }}</a>
+                    <a href="{{ route('manager.support') }}">{{ __('messages.support_inbox') }}</a>
+                @elseif(auth()->user()->role === 'customer_service')
+                    <a href="{{ route('support.desk') }}">{{ __('messages.support_desk') }}</a>
+                @elseif(auth()->user()->role === 'cashier')
+                    <a href="{{ route('cashier.index') }}">{{ __('messages.cashier') }}</a>
+                @elseif(auth()->user()->role === 'usher')
+                    <a href="{{ route('usher.index') }}">{{ __('messages.usher') }}</a>
+                @endif
+                <form method="post" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="secondary">{{ __('messages.logout') }}</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">{{ __('messages.login') }}</a>
+                <a class="btn" href="{{ route('register') }}">{{ __('messages.register') }}</a>
+            @endauth
+            <form method="post" action="{{ route('locale', app()->getLocale() === 'ar' ? 'en' : 'ar') }}">
+                @csrf
+                <button class="secondary">{{ app()->getLocale() === 'ar' ? 'EN' : 'عربي' }}</button>
+            </form>
+            <button class="secondary" id="theme" aria-label="Toggle light or dark mode">◐</button>
         </div>
     </header>
     <main class="wrap">@if(session('success'))

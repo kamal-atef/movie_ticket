@@ -68,6 +68,7 @@ class DemoCinemaSeeder extends Seeder
                 ['name' => 'Demo Cashier · Evening', 'email' => 'demo.cashier.evening@cinestar.local', 'role' => 'cashier', 'salary' => 9500, 'days' => [0, 1, 2, 3, 4, 5], 'starts' => '16:00', 'ends' => '23:59'],
                 ['name' => 'Demo Usher · Day', 'email' => 'demo.usher.day@cinestar.local', 'role' => 'usher', 'salary' => 7000, 'days' => [0, 1, 2, 3, 4, 5], 'starts' => '09:00', 'ends' => '17:00'],
                 ['name' => 'Demo Usher · Evening', 'email' => 'demo.usher.evening@cinestar.local', 'role' => 'usher', 'salary' => 8000, 'days' => [0, 1, 2, 3, 4, 5], 'starts' => '16:00', 'ends' => '23:59'],
+                ['name' => 'Demo Customer Service Agent', 'email' => 'demo.support@cinestar.local', 'role' => 'customer_service', 'salary' => 10000, 'days' => [0, 1, 2, 3, 4], 'starts' => '09:00', 'ends' => '17:00', 'branch_id' => null],
             ];
             $staff = [];
             foreach ($staffRows as $row) {
@@ -78,7 +79,7 @@ class DemoCinemaSeeder extends Seeder
                     'full_name' => $row['name'],
                     'email' => $row['email'],
                     'role' => $row['role'],
-                    'branch_id' => $branch->id,
+                    'branch_id' => array_key_exists('branch_id', $row) ? $row['branch_id'] : $branch->id,
                     'phone' => '+20 10 5550 ' . str_pad((string) count($staff), 4, '0', STR_PAD_LEFT),
                     'monthly_salary' => $row['salary'],
                     'active' => true,

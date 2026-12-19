@@ -3,6 +3,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Movie extends Model
 {
     use SoftDeletes;
@@ -25,6 +26,11 @@ class Movie extends Model
     {
         return ['active' => 'boolean', 'release_date' => 'date'];
     }
+    public function reviews(): MorphMany
+    {
+        return $this->morphMany(Review::class, 'reviewable')->latest();
+    }
+
     public function showtimes(): HasMany
     {
         return $this->hasMany(Showtime::class);

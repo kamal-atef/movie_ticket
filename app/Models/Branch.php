@@ -3,6 +3,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Branch extends Model
 {
     use SoftDeletes;
@@ -29,6 +30,11 @@ class Branch extends Model
     {
         return ['active' => 'boolean', 'ticket_price' => 'decimal:2'];
     }
+    public function reviews(): MorphMany
+    {
+        return $this->morphMany(Review::class, 'reviewable')->latest();
+    }
+
     public function hours(): HasMany
     {
         return $this->hasMany(BranchHour::class);
