@@ -4,4 +4,5 @@
         <p>{{ __('messages.booking_ref') }}: {{ $booking->booking_ref }}</p>
         <p>{{ $booking->payment_status }}</p><a class="btn"
             href="{{ route('bookings.invoice', $booking->booking_ref) }}">{{ __('messages.invoice') }}</a>
-</section>@endsection
+    </section>
+@endsection

@@ -10,7 +10,7 @@ class MovieController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Movie::query()->where('active', true);
+        $query = Movie::query()->where('active', true)->withAvg('reviews', 'rating')->withCount('reviews');
         if ($request->filled('genre'))
             $query->where('genre', $request->string('genre')->toString());
         if ($request->filled('q'))

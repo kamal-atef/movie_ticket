@@ -29,11 +29,13 @@
     <tr>
         <th>{{ __('messages.seat') }}</th>
         <th>{{ __('messages.price') }}</th>
-    </tr>@foreach($booking->seats as $s)
+    </tr>
+    @foreach ($booking->seats as $s)
         <tr>
             <td>{{ $s->seat->row_label }}{{ $s->seat->seat_number }}</td>
             <td>{{ number_format($s->unit_price, 2) }} EGP</td>
-    </tr>@endforeach
+        </tr>
+    @endforeach
 </table>
 <h2>{{ number_format($booking->total_amount, 2) }} EGP</h2>
 <p>{{ $booking->payment_status }}</p>

@@ -64,7 +64,7 @@ class TrashController extends Controller
         if ($record instanceof User && $record->role === 'admin' && User::where('role', 'admin')->where('active', true)->count() <= 1) {
             return back()->withErrors(['trash' => __('messages.keep_one_admin')]);
         }
-        DB::transaction(fn () => $record->delete());
+        DB::transaction(fn() => $record->delete());
         return back()->with('success', __('messages.moved_to_trash'));
     }
 
@@ -72,7 +72,7 @@ class TrashController extends Controller
     {
         $class = $this->modelFor($type);
         $record = $class::onlyTrashed()->findOrFail($id);
-        DB::transaction(fn () => $record->restore());
+        DB::transaction(fn() => $record->restore());
         return back()->with('success', __('messages.restored'));
     }
 
@@ -81,7 +81,7 @@ class TrashController extends Controller
         $class = $this->modelFor($type);
         $record = $class::onlyTrashed()->findOrFail($id);
         try {
-            DB::transaction(fn () => $record->forceDelete());
+            DB::transaction(fn() => $record->forceDelete());
         } catch (\Throwable $error) {
             report($error);
             return back()->withErrors(['trash' => __('messages.permanent_delete_blocked')]);
@@ -118,7 +118,7 @@ class TrashController extends Controller
             'review_replies' => __('messages.reviews') . ' #' . $item->review_id . ' · ' . $item->body,
             'support_tickets' => $item->subject . ' · #' . $item->id,
             'support_replies' => __('messages.support_ticket') . ' #' . $item->ticket_id . ' · ' . $item->body,
-            default => '#'.$item->getKey(),
+            default => '#' . $item->getKey(),
         };
         return trim((string) $value);
     }

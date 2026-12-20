@@ -8,4 +8,5 @@
                     name="current_password"></label><label>{{ __('messages.new_password') }}<input type="password"
                     name="password"></label><label>{{ __('messages.confirm_password') }}<input type="password"
                     name="password_confirmation"></label><button>{{ __('messages.save') }}</button></form>
-</div>@endsection
+    </div>
+@endsection

@@ -19,7 +19,7 @@ class DashboardController extends Controller
         }
         $counts = ['branches' => Branch::count(), 'staff' => User::whereIn('role', ['cashier', 'usher', 'manager', 'customer_service'])->count(), 'movies' => Movie::count(), 'tickets' => BookingSeat::count(), 'support' => SupportTicket::whereIn('status', ['open', 'in_progress'])->count()];
         $trashModels = [Branch::class, BranchHour::class, User::class, Auditorium::class, Seat::class, Movie::class, Showtime::class, Booking::class, BookingSeat::class, Payment::class, StaffShift::class, StaffWeeklySchedule::class, AuditLog::class];
-        $counts['trash'] = array_sum(array_map(fn (string $model) => $model::onlyTrashed()->count(), $trashModels));
+        $counts['trash'] = array_sum(array_map(fn(string $model) => $model::onlyTrashed()->count(), $trashModels));
         $recent = Booking::with(['customer', 'showtime.movie', 'showtime.auditorium.branch'])->latest('created_at')->limit(8)->get();
         return view('admin.dashboard', compact('periods', 'counts', 'recent'));
     }

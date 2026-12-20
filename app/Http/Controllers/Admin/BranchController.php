@@ -41,7 +41,8 @@ class BranchController extends Controller
                 $item = $data['hours'][$day] ?? [];
                 $closed = !empty($item['closed']);
                 $hour = BranchHour::withTrashed()->firstOrNew(['branch_id' => $branch->id, 'weekday' => $day]);
-                if ($hour->trashed()) $hour->restore();
+                if ($hour->trashed())
+                    $hour->restore();
                 $hour->fill(['is_closed' => $closed, 'opens_at' => $closed ? null : ($item['opens_at'] ?? '12:00'), 'closes_at' => $closed ? null : ($item['closes_at'] ?? '00:30')]);
                 $hour->save();
             }

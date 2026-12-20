@@ -32,10 +32,13 @@ class StaffController extends Controller
             if ($d['action'] === 'open') {
                 if ($s)
                     return back()->withErrors(['shift' => __('messages.shift_open')]);
-                StaffShift::create(['user_id' => $u->id, 'branch_id' => $u->branch_id, 'starts_at' => now(), 'cash_opening' => $d['amount'], 'status' => 'open']); } else {
+                StaffShift::create(['user_id' => $u->id, 'branch_id' => $u->branch_id, 'starts_at' => now(), 'cash_opening' => $d['amount'], 'status' => 'open']);
+            } else {
                 if (!$s)
                     return back()->withErrors(['shift' => __('messages.shift_closed')]);
-                $s->update(['ends_at' => now(), 'cash_closing' => $d['amount'], 'status' => 'closed']); }return back()->with('success', __('messages.saved')); });
+                $s->update(['ends_at' => now(), 'cash_closing' => $d['amount'], 'status' => 'closed']);
+            }return back()->with('success', __('messages.saved'));
+        });
     }
     public function collect(Request $r, Booking $booking)
     {
@@ -48,7 +51,8 @@ class StaffController extends Controller
                 abort(409);
             $b->update(['payment_status' => 'paid', 'paid_at' => now()]);
             Payment::where('booking_id', $b->id)->where('provider', 'cashier')->update(['status' => 'cash_collected', 'collected_by' => $u->id, 'updated_at' => now(), 'payload' => ['shift_id' => $shift->id]]);
-            AuditLog::create(['actor_id' => $u->id, 'action' => 'cashier.collect', 'entity_type' => 'booking', 'entity_id' => $b->id, 'details' => ['shift_id' => $shift->id]]); });
+            AuditLog::create(['actor_id' => $u->id, 'action' => 'cashier.collect', 'entity_type' => 'booking', 'entity_id' => $b->id, 'details' => ['shift_id' => $shift->id]]);
+        });
         return back()->with('success', __('messages.saved'));
     }
     public function sale(Request $r)
@@ -67,7 +71,8 @@ class StaffController extends Controller
             \App\Models\BookingSeat::create(['booking_id' => $b->id, 'showtime_id' => $show->id, 'seat_id' => $seat->id, 'unit_price' => $total]);
             SeatHold::create(['booking_id' => $b->id, 'showtime_id' => $show->id, 'seat_id' => $seat->id, 'expires_at' => null]);
             Payment::create(['booking_id' => $b->id, 'provider' => 'cashier', 'amount' => $total, 'currency' => 'EGP', 'status' => 'initiated']);
-            return $b; });
+            return $b;
+        });
         return redirect()->route('cashier.invoice', $booking->booking_ref)->with('success', __('messages.saved'));
     }
     public function invoice(Request $r, string $ref)
@@ -104,7 +109,8 @@ class StaffController extends Controller
             $b = Booking::with('showtime.auditorium')->whereKey($booking->id)->lockForUpdate()->firstOrFail();
             abort_unless($b->showtime->auditorium->branch_id === $u->branch_id && $b->showtime->starts_at->lte(now()->addMinutes(30)) && $b->showtime->ends_at->gte(now()) && $b->status === 'confirmed' && $b->payment_status === 'paid', 403);
             $b->update(['status' => 'checked_in']);
-            AuditLog::create(['actor_id' => $u->id, 'action' => 'usher.checkin', 'entity_type' => 'booking', 'entity_id' => $b->id, 'details' => []]); });
+            AuditLog::create(['actor_id' => $u->id, 'action' => 'usher.checkin', 'entity_type' => 'booking', 'entity_id' => $b->id, 'details' => []]);
+        });
         return back()->with('success', __('messages.saved'));
     }
 }

@@ -5,7 +5,7 @@ use App\Http\Controllers\PaymobController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
-    Route::get('/health', fn () => response()->json(['status' => 'ok', 'version' => 'v1']))->name('health');
+    Route::get('/health', fn() => response()->json(['status' => 'ok', 'version' => 'v1']))->name('health');
 
     Route::prefix('auth')->name('auth.')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register');

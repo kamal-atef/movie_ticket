@@ -23,7 +23,10 @@ class AuditoriumController extends Controller
             $hall = Auditorium::create(['branch_id' => $data['branch_id'], 'name' => $data['name'], 'screen_type' => $data['screen_type'], 'total_rows' => $data['rows'], 'seats_per_row' => $data['seats_per_row'], 'active' => true]);
             for ($row = 0; $row < $data['rows']; $row++) {
                 for ($n = 1; $n <= $data['seats_per_row']; $n++) {
-                    Seat::create(['auditorium_id' => $hall->id, 'row_label' => chr(65 + $row), 'seat_number' => $n, 'seat_type' => $data['screen_type'] === 'vip' ? 'premium' : 'standard', 'active' => true]); } }return $hall; });
+                    Seat::create(['auditorium_id' => $hall->id, 'row_label' => chr(65 + $row), 'seat_number' => $n, 'seat_type' => $data['screen_type'] === 'vip' ? 'premium' : 'standard', 'active' => true]);
+                }
+            }return $hall;
+        });
         $this->recordAudit($request->user(), 'auditorium.create', 'auditorium', (int) $hall->id);
         return back()->with('success', __('Auditorium saved.'));
     }

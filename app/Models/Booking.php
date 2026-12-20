@@ -12,8 +12,8 @@ class Booking extends Model
     {
         static::deleting(function (Booking $booking): void {
             $force = $booking->isForceDeleting();
-            $booking->seats()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
-            $booking->payments()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $booking->seats()->withTrashed()->get()->each(fn($row) => $force ? $row->forceDelete() : $row->delete());
+            $booking->payments()->withTrashed()->get()->each(fn($row) => $force ? $row->forceDelete() : $row->delete());
             // Holds are temporary locks and should be released, not sent to trash.
             SeatHold::where('booking_id', $booking->id)->delete();
         });

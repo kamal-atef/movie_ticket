@@ -114,12 +114,16 @@ class OperationsController extends Controller
                 $slot = $d['days'][$day] ?? [];
                 if (empty($slot['enabled'])) {
                     StaffWeeklySchedule::where('user_id', $employee->id)->where('weekday', $day)->delete();
-                    continue; }if (empty($slot['starts_at']) || empty($slot['ends_at']) || $slot['starts_at'] >= $slot['ends_at'])
+                    continue;
+                }if (empty($slot['starts_at']) || empty($slot['ends_at']) || $slot['starts_at'] >= $slot['ends_at'])
                     throw \Illuminate\Validation\ValidationException::withMessages(["days.$day.starts_at" => __('messages.invalid_shift')]);
                 $schedule = StaffWeeklySchedule::withTrashed()->firstOrNew(['user_id' => $employee->id, 'weekday' => $day]);
-                if ($schedule->trashed()) $schedule->restore();
+                if ($schedule->trashed())
+                    $schedule->restore();
                 $schedule->fill(['starts_at' => $slot['starts_at'], 'ends_at' => $slot['ends_at']]);
-                $schedule->save(); }AuditLog::create(['actor_id' => $actor->id, 'action' => 'staff.schedule_updated', 'entity_type' => 'user', 'entity_id' => $employee->id, 'details' => []]); });
+                $schedule->save();
+            }AuditLog::create(['actor_id' => $actor->id, 'action' => 'staff.schedule_updated', 'entity_type' => 'user', 'entity_id' => $employee->id, 'details' => []]);
+        });
         return back()->with('success', __('messages.saved'));
     }
     public function bookings()

@@ -12,8 +12,8 @@ class Auditorium extends Model
     {
         static::deleting(function (Auditorium $auditorium): void {
             $force = $auditorium->isForceDeleting();
-            $auditorium->showtimes()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
-            $auditorium->seats()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $auditorium->showtimes()->withTrashed()->get()->each(fn($row) => $force ? $row->forceDelete() : $row->delete());
+            $auditorium->seats()->withTrashed()->get()->each(fn($row) => $force ? $row->forceDelete() : $row->delete());
         });
         static::restoring(function (Auditorium $auditorium): void {
             Seat::withTrashed()->where('auditorium_id', $auditorium->id)->restore();
