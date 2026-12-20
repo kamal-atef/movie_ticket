@@ -303,7 +303,21 @@
         @yield('content')
     </main>
     <footer>CineStar · {{ date('Y') }}</footer>
-    <script>const b = document.body; const t = localStorage.getItem('theme'); if (t === 'light') b.classList.add('light'); document.getElementById('theme').onclick = () => {b.classList.toggle('light'); localStorage.setItem('theme', b.classList.contains('light') ? 'light' : 'dark')};</script>
+    <script>
+        const b = document.body;
+        const t = localStorage.getItem('theme');
+        if (t === 'light') b.classList.add('light');
+        document.getElementById('theme').onclick = () => {
+            b.classList.toggle('light');
+            localStorage.setItem('theme', b.classList.contains('light') ? 'light' : 'dark');
+        };
+
+        const navMenu = document.querySelector('.navmenu');
+        const mobileLayout = window.matchMedia('(max-width: 760px)');
+        const setNavigationMode = () => { navMenu.open = !mobileLayout.matches; };
+        setNavigationMode();
+        mobileLayout.addEventListener('change', setNavigationMode);
+    </script>
 </body>
 
 </html>
