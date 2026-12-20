@@ -17,6 +17,7 @@ class User extends Authenticatable
     {
         static::deleting(function (User $user): void {
             $force = $user->isForceDeleting();
+            $user->apiTokens()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->weeklySchedules()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->shifts()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->reviews()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
@@ -66,6 +67,7 @@ class User extends Authenticatable
     {
         return $this->hasMany(Booking::class, 'customer_id');
     }
+    public function apiTokens(): HasMany { return $this->hasMany(ApiToken::class); }
     public function weeklySchedules(): HasMany
     {
         return $this->hasMany(StaffWeeklySchedule::class);

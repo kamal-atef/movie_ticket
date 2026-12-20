@@ -25,3 +25,4 @@ Cash payment works without external credentials. For Paymob card checkout, confi
 - Support roles: branch managers and admins see their support inbox; customer service agents can reply to all branches. Public visitors can read reviews.
 - Admin: branches and hours, auditoriums and seats, movies, showtimes, staff, shifts and fixed monthly salaries, reports, and recoverable trash.
 - Branch staff: cashier sales and collection, employee schedule access, and usher check-in.
+- REST API: versioned `/api/v1` endpoints for authentication, catalog, bookings, reviews, support, administration, reports, trash, and staff operations. See [docs/API.md](docs/API.md) for authentication and endpoint details.

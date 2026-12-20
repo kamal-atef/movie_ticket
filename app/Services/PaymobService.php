@@ -44,7 +44,7 @@ class PaymobService
             'special_reference' => $booking->booking_ref,
             'extras' => ['booking_ref' => $booking->booking_ref],
             'expiration' => 900,
-            'notification_url' => $base . route('paymob.callback', [], false),
+            'notification_url' => $base . route('api.v1.payments.paymob.callback', [], false),
             'redirection_url' => $base . route('bookings.payment-return', ['ref' => $booking->booking_ref], false),
         ];
         $response = Http::withHeaders(['Authorization' => 'Token ' . config('services.paymob.secret_key')])->acceptJson()->timeout(25)->post('https://accept.paymob.com/v1/intention/', $payload);
