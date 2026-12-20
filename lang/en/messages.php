@@ -143,6 +143,7 @@
     'stars' => 'stars',
     'no_reviews' => 'No reviews yet. Be the first to share your experience.',
     'like' => 'Like',
+    'menu' => 'Menu',
     'dislike' => 'Dislike',
     'movie_likes' => 'Likes',
     'movie_dislikes' => 'Dislikes',

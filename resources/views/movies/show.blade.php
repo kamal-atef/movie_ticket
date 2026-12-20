@@ -1,10 +1,10 @@
 @extends('layouts.app')
 @section('title', $movie->title)
 @section('content')
-<div class="grid">
+<div class="grid movie-detail-grid">
     <div>
         @if($movie->poster_path)
-            <img style="width:100%;max-height:520px;object-fit:cover;border-radius:14px" src="{{ asset($movie->poster_path) }}" alt="{{ $movie->title }}">
+            <img class="movie-poster" src="{{ asset($movie->poster_path) }}" alt="{{ $movie->title }}">
         @endif
     </div>
     <section class="panel">
