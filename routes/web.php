@@ -17,6 +17,14 @@ Route::post('/support', [SupportController::class, 'store'])->middleware('auth')
 Route::post('/support/tickets/{ticket}/reply', [SupportController::class, 'reply'])->middleware('auth')->name('support.reply');
 Route::post('/reviews/movies/{movie}', [ReviewController::class, 'storeMovie'])->middleware(['auth', 'role:customer'])->name('reviews.movie');
 Route::post('/reviews/branches/{branch}', [ReviewController::class, 'storeBranch'])->middleware(['auth', 'role:customer'])->name('reviews.branch');
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::post('/movies/{movie}/reaction', [ReviewController::class, 'reactToMovie'])->name('movies.reaction');
+    Route::post('/reviews/{review}/like', [ReviewController::class, 'toggleLike'])->name('reviews.like');
+});
+Route::middleware(['auth', 'role:admin,manager,customer_service'])->group(function () {
+    Route::post('/reviews/{review}/replies', [ReviewController::class, 'reply'])->name('reviews.reply');
+    Route::delete('/reviews/{review}', [ReviewController::class, 'delete'])->name('reviews.delete');
+});
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
 Route::get('/register', [AuthController::class, 'registerForm'])->name('register');

@@ -11,6 +11,25 @@
         <p class="muted">{{ $movie->genre }} · {{ $movie->rating }} · {{ $movie->duration_minutes }} {{ __('messages.minutes') }}</p>
         <h1>{{ $movie->title }}</h1>
         <p>{{ $movie->synopsis }}</p>
+        @php
+            $likes = $movie->reactions->where('reaction', 'like')->count();
+            $dislikes = $movie->reactions->where('reaction', 'dislike')->count();
+            $myReaction = auth()->user()?->role === 'customer' ? $movie->reactions->firstWhere('user_id', auth()->id())?->reaction : null;
+        @endphp
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0">
+            <span>{{ __('messages.movie_likes') }}: {{ $likes }} · {{ __('messages.movie_dislikes') }}: {{ $dislikes }}</span>
+            @auth
+                @if(auth()->user()->role === 'customer')
+                    <form method="post" action="{{ route('movies.reaction', $movie) }}" style="display:flex;gap:8px">
+                        @csrf
+                        <button name="reaction" value="like" @if($myReaction === 'like') aria-pressed="true" @endif>👍 {{ __('messages.like') }}</button>
+                        <button name="reaction" value="dislike" @if($myReaction === 'dislike') aria-pressed="true" @endif>👎 {{ __('messages.dislike') }}</button>
+                    </form>
+                @endif
+            @else
+                <a href="{{ route('login') }}">{{ __('messages.login_to_react') }}</a>
+            @endauth
+        </div>
         <h2>{{ __('messages.showtimes') }}</h2>
         @forelse($movie->showtimes as $showtime)
             <p>{{ $showtime->auditorium->branch->name }} · {{ $showtime->auditorium->name }} · {{ $showtime->starts_at->format('D d M, H:i') }} · {{ number_format($showtime->ticket_price, 2) }} EGP
@@ -52,6 +71,36 @@
             <span aria-label="{{ $review->rating }} {{ __('messages.stars') }}">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
             <p>{{ $review->comment }}</p>
             <small class="muted">{{ $review->updated_at?->format('d/m/Y') }}</small>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+                <span>{{ __('messages.comment_likes') }}: {{ $review->likes->count() }}</span>
+                @auth
+                    @if(auth()->user()->role === 'customer')
+                        @php($liked = $review->likes->contains('user_id', auth()->id()))
+                        <form method="post" action="{{ route('reviews.like', $review) }}">
+                            @csrf
+                            <button>{{ $liked ? __('messages.unlike_comment') : __('messages.like_comment') }} · {{ $review->likes->count() }}</button>
+                        </form>
+                    @endif
+                    @if(in_array(auth()->user()->role, ['admin', 'manager', 'customer_service'], true))
+                        <form method="post" action="{{ route('reviews.reply', $review) }}" style="display:flex;gap:8px;flex:1;min-width:240px">
+                            @csrf
+                            <input name="body" required minlength="2" maxlength="2000" placeholder="{{ __('messages.reply_to_comment') }}">
+                            <button>{{ __('messages.reply') }}</button>
+                        </form>
+                        <form method="post" action="{{ route('reviews.delete', $review) }}" onsubmit="return confirm('{{ __('messages.confirm_delete_comment') }}')">
+                            @csrf @method('DELETE')
+                            <button class="btn danger">{{ __('messages.delete_comment') }}</button>
+                        </form>
+                    @endif
+                @endauth
+            </div>
+            @foreach($review->replies as $reply)
+                <div class="card" style="margin:10px 0 0 18px">
+                    <strong>{{ $reply->user?->full_name ?? __('messages.staff') }}</strong>
+                    <p>{{ $reply->body }}</p>
+                    <small class="muted">{{ $reply->created_at?->format('d/m/Y H:i') }}</small>
+                </div>
+            @endforeach
         </article>
     @empty
         <p class="muted">{{ __('messages.no_reviews') }}</p>

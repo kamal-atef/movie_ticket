@@ -41,6 +41,36 @@
             <span>{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
             <p>{{ $review->comment }}</p>
             <small class="muted">{{ $review->updated_at?->format('d/m/Y') }}</small>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
+                <span>{{ __('messages.comment_likes') }}: {{ $review->likes->count() }}</span>
+                @auth
+                    @if(auth()->user()->role === 'customer')
+                        @php($liked = $review->likes->contains('user_id', auth()->id()))
+                        <form method="post" action="{{ route('reviews.like', $review) }}">
+                            @csrf
+                            <button>{{ $liked ? __('messages.unlike_comment') : __('messages.like_comment') }} · {{ $review->likes->count() }}</button>
+                        </form>
+                    @endif
+                    @if(in_array(auth()->user()->role, ['admin', 'customer_service'], true) || (auth()->user()->role === 'manager' && (int) auth()->user()->branch_id === (int) $branch->id))
+                        <form method="post" action="{{ route('reviews.reply', $review) }}" style="display:flex;gap:8px;flex:1;min-width:240px">
+                            @csrf
+                            <input name="body" required minlength="2" maxlength="2000" placeholder="{{ __('messages.reply_to_comment') }}">
+                            <button>{{ __('messages.reply') }}</button>
+                        </form>
+                        <form method="post" action="{{ route('reviews.delete', $review) }}" onsubmit="return confirm('{{ __('messages.confirm_delete_comment') }}')">
+                            @csrf @method('DELETE')
+                            <button class="btn danger">{{ __('messages.delete_comment') }}</button>
+                        </form>
+                    @endif
+                @endauth
+            </div>
+            @foreach($review->replies as $reply)
+                <div class="card" style="margin:10px 0 0 18px">
+                    <strong>{{ $reply->user?->full_name ?? __('messages.staff') }}</strong>
+                    <p>{{ $reply->body }}</p>
+                    <small class="muted">{{ $reply->created_at?->format('d/m/Y H:i') }}</small>
+                </div>
+            @endforeach
         </article>
     @empty
         <p class="muted">{{ __('messages.no_reviews') }}</p>

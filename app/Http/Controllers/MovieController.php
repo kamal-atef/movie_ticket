@@ -23,7 +23,7 @@ class MovieController extends Controller
     public function show(Movie $movie): View
     {
         abort_unless($movie->active, 404);
-        $movie->load(['showtimes' => fn($q) => $q->where('status', 'scheduled')->where('starts_at', '>', now())->orderBy('starts_at'), 'showtimes.auditorium.branch', 'reviews.user']);
+        $movie->load(['showtimes' => fn($q) => $q->where('status', 'scheduled')->where('starts_at', '>', now())->orderBy('starts_at'), 'showtimes.auditorium.branch', 'reviews.user', 'reviews.likes', 'reviews.replies.user', 'reactions']);
         return view('movies.show', compact('movie'));
     }
 }

@@ -13,9 +13,11 @@ class Movie extends Model
         static::deleting(function (Movie $movie): void {
             $force = $movie->isForceDeleting();
             $movie->showtimes()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $movie->reactions()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
         });
         static::restoring(function (Movie $movie): void {
             Showtime::withTrashed()->where('movie_id', $movie->id)->get()->each->restore();
+            MovieReaction::withTrashed()->where('movie_id', $movie->id)->restore();
         });
     }
 
@@ -29,6 +31,11 @@ class Movie extends Model
     public function reviews(): MorphMany
     {
         return $this->morphMany(Review::class, 'reviewable')->latest();
+    }
+
+    public function reactions(): HasMany
+    {
+        return $this->hasMany(MovieReaction::class);
     }
 
     public function showtimes(): HasMany

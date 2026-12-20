@@ -21,7 +21,7 @@ class BranchDirectoryController extends Controller
     public function show(Branch $branch): View
     {
         abort_unless($branch->active, 404);
-        $branch->load(['hours' => fn ($q) => $q->orderBy('weekday'), 'reviews.user']);
+        $branch->load(['hours' => fn ($q) => $q->orderBy('weekday'), 'reviews.user', 'reviews.likes', 'reviews.replies.user']);
         $averageRating = $branch->reviews()->avg('rating');
 
         return view('branches.show', compact('branch', 'averageRating'));

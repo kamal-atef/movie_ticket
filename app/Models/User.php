@@ -20,6 +20,9 @@ class User extends Authenticatable
             $user->weeklySchedules()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->shifts()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->reviews()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $user->movieReactions()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $user->reviewLikes()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
+            $user->reviewReplies()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->supportTickets()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
             $user->supportReplies()->withTrashed()->get()->each(fn ($row) => $force ? $row->forceDelete() : $row->delete());
         });
@@ -27,6 +30,9 @@ class User extends Authenticatable
             StaffWeeklySchedule::withTrashed()->where('user_id', $user->id)->restore();
             StaffShift::withTrashed()->where('user_id', $user->id)->restore();
             Review::withTrashed()->where('user_id', $user->id)->restore();
+            MovieReaction::withTrashed()->where('user_id', $user->id)->restore();
+            ReviewLike::withTrashed()->where('user_id', $user->id)->restore();
+            ReviewReply::withTrashed()->where('user_id', $user->id)->restore();
             SupportTicket::withTrashed()->where('customer_id', $user->id)->restore();
             SupportReply::withTrashed()->where('user_id', $user->id)->restore();
         });
@@ -76,6 +82,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Review::class);
     }
+    public function movieReactions(): HasMany { return $this->hasMany(MovieReaction::class); }
+    public function reviewLikes(): HasMany { return $this->hasMany(ReviewLike::class); }
+    public function reviewReplies(): HasMany { return $this->hasMany(ReviewReply::class); }
     public function supportTickets(): HasMany
     {
         return $this->hasMany(SupportTicket::class, 'customer_id');
