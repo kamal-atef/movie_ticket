@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-use App\Http\Controllers\{HomeController, MovieController, AuthController, BookingController, AccountController, PaymobController, StaffController, BranchDirectoryController, ReviewController, SupportController};
+use App\Http\Controllers\{HomeController, MovieController, AuthController, BookingController, BookingCancellationController, AccountController, PaymobController, StaffController, BranchDirectoryController, ReviewController, SupportController};
 use App\Http\Controllers\Admin\{DashboardController, BranchController, AuditoriumController, OperationsController, TrashController};
 
 Route::get('/', HomeController::class)->name('home');
@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/showtimes/{showtime}/seats', [BookingController::class, 'showtimes'])->name('bookings.showtimes');
     Route::post('/showtimes/{showtime}/book', [BookingController::class, 'store'])->name('bookings.store');
     Route::get('/my-bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::post('/my-bookings/{booking}/cancellation', [BookingCancellationController::class, 'store'])->middleware('role:customer')->name('bookings.cancellation.store');
     Route::get('/invoices/{ref}', [BookingController::class, 'invoice'])->name('bookings.invoice');
     Route::get('/invoices/{ref}/pdf', [BookingController::class, 'pdf'])->name('bookings.pdf');
 });
@@ -84,6 +85,12 @@ Route::middleware(['auth', 'role:manager'])->prefix('manager')->name('manager.')
     Route::post('/schedules', [OperationsController::class, 'saveSchedule'])->name('schedules.save');
 });
 Route::middleware(['auth', 'role:customer_service'])->get('/support/desk', [SupportController::class, 'index'])->name('support.desk');
+Route::middleware(['auth', 'role:admin,customer_service'])->prefix('support/cancellations')->name('support.cancellations.')->group(function () {
+    Route::get('/', [BookingCancellationController::class, 'index'])->name('index');
+    Route::post('/{cancellation}/approve', [BookingCancellationController::class, 'approve'])->name('approve');
+    Route::post('/{cancellation}/reject', [BookingCancellationController::class, 'reject'])->name('reject');
+    Route::post('/{cancellation}/confirm-refund', [BookingCancellationController::class, 'confirmRefund'])->name('confirm-refund');
+});
 Route::middleware(['auth', 'role:cashier'])->prefix('cashier')->name('cashier.')->group(function () {
     Route::get('/', [StaffController::class, 'cashier'])->name('index');
     Route::post('/shift', [StaffController::class, 'shift'])->name('shift');

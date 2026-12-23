@@ -114,7 +114,7 @@ class BookingController extends Controller
 
     public function index(Request $request): View
     {
-        $bookings = Booking::with(['showtime.movie', 'showtime.auditorium.branch', 'seats.seat'])->where('customer_id', $request->user()->id)->latest('created_at')->paginate(10);
+        $bookings = Booking::with(['showtime.movie', 'showtime.auditorium.branch', 'seats.seat', 'cancellationRequests'])->where('customer_id', $request->user()->id)->latest('created_at')->paginate(10);
         return view('bookings.index', compact('bookings'));
     }
 

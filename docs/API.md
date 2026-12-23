@@ -42,6 +42,7 @@ Booking routes require the `customer` role. Booking body: `seat_ids` (1–12 dis
 | POST | `/showtimes/{showtime}/bookings` | Reserve seats and create booking. |
 | GET | `/bookings` | Current customer’s bookings. |
 | GET | `/bookings/{ref}` | Booking and invoice data for its owner. |
+| POST | `/bookings/{ref}/cancellation-requests` | Customer requests cancellation before the showtime. Body: `reason`. Support approval is required. |
 | GET | `/invoices/{ref}` | Invoice data for its owner. |
 | GET | `/invoices/{ref}/pdf` | Download owner’s invoice PDF. |
 | POST | `/payments/paymob/callback` | Paymob callback with HMAC verification. |
@@ -60,6 +61,8 @@ Customers can submit or update one 1–5 star rating and comment per movie or br
 | DELETE | `/reviews/{review}` | Soft-delete comment and replies. |
 
 ## Support
+
+Customer service and administrators can review cancellation requests using `GET /support/cancellations`, then `POST /support/cancellations/{id}/approve` or `/reject`. Card approvals send a full refund request to Paymob; cash bookings are cancelled after approval. For an asynchronous Paymob refund, verify it in the merchant dashboard before calling `POST /support/cancellations/{id}/confirm-refund`. Reject body may include `support_note`.
 
 Customers and staff can submit support tickets. Customers see their own tickets, managers see tickets for their branch, and admins/customer service see all tickets. Authorized participants can reply; agents can set status to `open`, `in_progress`, `waiting_customer`, `resolved`, or `closed`.
 

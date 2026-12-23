@@ -46,4 +46,8 @@ class Booking extends Model
     {
         return $this->hasMany(Payment::class);
     }
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(BookingCancellationRequest::class);
+    }
 }

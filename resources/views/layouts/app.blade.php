@@ -663,11 +663,13 @@
                         @elseif(auth()->user()->role === 'admin')
                             <a href="{{ route('admin.dashboard') }}">{{ __('messages.dashboard') }}</a>
                             <a href="{{ route('admin.support') }}">{{ __('messages.support_inbox') }}</a>
+                            <a href="{{ route('support.cancellations.index') }}">{{ __('cancellations.support_queue') }}</a>
                         @elseif(auth()->user()->role === 'manager')
                             <a href="{{ route('manager.schedules') }}">{{ __('messages.schedules') }}</a>
                             <a href="{{ route('manager.support') }}">{{ __('messages.support_inbox') }}</a>
                         @elseif(auth()->user()->role === 'customer_service')
                             <a href="{{ route('support.desk') }}">{{ __('messages.support_desk') }}</a>
+                            <a href="{{ route('support.cancellations.index') }}">{{ __('cancellations.support_queue') }}</a>
                         @elseif(auth()->user()->role === 'cashier')
                             <a href="{{ route('cashier.index') }}">{{ __('messages.cashier') }}</a>
                         @elseif(auth()->user()->role === 'usher')

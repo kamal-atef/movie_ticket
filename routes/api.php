@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Api\V1\{AuthController, BookingController, CatalogController, ManagementController, ReviewController, StaffController, SupportController, TrashController};
+use App\Http\Controllers\Api\V1\{AuthController, BookingCancellationController, BookingController, CatalogController, ManagementController, ReviewController, StaffController, SupportController, TrashController};
 use App\Http\Controllers\PaymobController;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +34,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('/bookings/{ref}', [BookingController::class, 'show'])->name('bookings.show');
             Route::get('/invoices/{ref}', [BookingController::class, 'show'])->name('invoices.show');
             Route::get('/invoices/{ref}/pdf', [BookingController::class, 'invoicePdf'])->name('invoices.pdf');
+            Route::post('/bookings/{ref}/cancellation-requests', [BookingCancellationController::class, 'store'])->name('bookings.cancellations.store');
             Route::post('/movies/{movie}/reaction', [ReviewController::class, 'react'])->name('movies.reaction');
             Route::post('/movies/{movie}/reviews', [ReviewController::class, 'movie'])->name('movies.reviews.store');
             Route::post('/branches/{branch}/reviews', [ReviewController::class, 'branch'])->name('branches.reviews.store');
@@ -50,6 +51,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::middleware('role:admin,manager,customer_service')->group(function (): void {
             Route::post('/reviews/{review}/replies', [ReviewController::class, 'reply'])->name('reviews.reply');
             Route::delete('/reviews/{review}', [ReviewController::class, 'delete'])->name('reviews.delete');
+        });
+
+        Route::middleware('role:admin,customer_service')->prefix('support')->name('support.')->group(function (): void {
+            Route::get('/cancellations', [BookingCancellationController::class, 'index'])->name('cancellations.index');
+            Route::post('/cancellations/{cancellation}/approve', [BookingCancellationController::class, 'approve'])->name('cancellations.approve');
+            Route::post('/cancellations/{cancellation}/reject', [BookingCancellationController::class, 'reject'])->name('cancellations.reject');
+            Route::post('/cancellations/{cancellation}/confirm-refund', [BookingCancellationController::class, 'confirmRefund'])->name('cancellations.confirm-refund');
         });
 
         Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function (): void {
